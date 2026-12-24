@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEST | Reading Exercise 2</title>
+<link rel="icon" href="../assets/nest%20icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3ebdf;--card:#fffaf2;--panel:#fbf4e8;--field:#f6eee2;--line:#d9c8b4;--text:#3a2e27;--muted:#7a685b;
+--primary:#b95a40;--primary2:#a14c35;--deep:#7d3a26;--onp:#fff;--ok:#3f8a1f;--bad:#c0392b;--amber:#b7791f;--hl:#ffdf7a;--shadow:0 10px 30px #6b4a3424;--find:#6f9e12;--findbg:#d2f283;--fs:16px}
+:root[data-theme="dark"]{--bg:#26201c;--card:#1d1815;--panel:#221c18;--field:#2f2822;--line:#4a3d34;--text:#fcece8;--muted:#b3a59c;
+--primary:#df9a88;--primary2:#e9ad9c;--deep:#a96a58;--onp:#231a15;--ok:#7fc241;--bad:#e0554a;--amber:#f2c477;--hl:#6f5d22;--shadow:0 10px 30px #0006;--find:#9acb2e;--findbg:#43600f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:var(--fs)/1.65 Nunito,system-ui,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+h1,h2,h3{font-family:Montserrat,Nunito,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* start screen */
+#start{height:100%;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:24px;background:radial-gradient(circle at 50% 0,var(--field),var(--bg) 70%)}
+.card{margin:auto;width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--primary);border-radius:20px;box-shadow:var(--shadow);padding:32px 34px;text-align:center}
+.card img{width:156px;height:156px;object-fit:contain;margin:-20px 0 -26px}
+.card h1{font-size:22px;margin:14px 0 2px}
+.card p{margin:0 0 18px;color:var(--muted)}
+.card label{display:block;text-align:left;font-weight:800;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:0 0 5px}
+.card input{width:100%;padding:11px 14px;margin-bottom:16px;border:2px solid var(--line);border-radius:12px;background:var(--field)}
+.card input:focus{border-color:var(--primary);outline:none}
+.card .primary{width:100%}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+
+/* buttons */
+.primary,.outline{border-radius:14px;font-weight:800;padding:8px 20px}
+.primary{border:0;background:var(--primary);color:var(--onp);box-shadow:0 4px 0 var(--deep)}
+.primary:hover{background:var(--primary2)}
+.outline{border:2px solid var(--line);background:transparent;box-shadow:0 4px 0 var(--line)}
+.primary:active,.outline:active{transform:translateY(4px);box-shadow:none}
+button:disabled{opacity:.5;cursor:default}
+.icon{border:0;background:none;width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
+.icon:hover{background:var(--field)}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* layout: rounded cards with soft shadows */
+#exam{height:100%;height:100dvh;display:flex;flex-direction:column;gap:12px;padding:12px}
+header,.pane,#nav{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:10px 20px;position:relative;z-index:25}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:64px;height:64px;object-fit:contain;margin:-8px 0}
+.brand span{font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.actions .icon{width:36px}.actions .primary,.actions .outline{padding:8px 14px}
+#clock{width:260px;text-align:center;padding:5px 16px 9px;background:var(--panel);border:2px solid var(--line);border-radius:14px}
+#clock .t{display:flex;justify-content:center;align-items:center;gap:8px;line-height:1.3}
+#clock b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+#clock .bar{height:7px;border-radius:99px;background:var(--line);margin-top:4px;overflow:hidden}
+#clock .bar i{display:block;height:100%;width:100%;background:var(--primary);border-radius:99px;transition:width 1s linear}
+#clock.warn{border-color:var(--amber)}#clock.warn b,#clock.warn svg{color:var(--amber)}#clock.warn .bar i{background:var(--amber)}
+#clock.low{border-color:var(--bad)}#clock.low b,#clock.low svg{color:var(--bad)}#clock.low .bar i{background:var(--bad)}
+
+/* settings menu */
+.menuwrap{position:relative}
+#settings{position:absolute;right:0;top:48px;width:240px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px #0004;padding:16px;z-index:30}
+#settings h3{margin:0 0 8px;font-size:13px}
+.sizes{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.sizes button{text-align:left;border:2px solid var(--line);background:var(--field);border-radius:10px;padding:5px 12px}
+.sizes button.on{border-color:var(--primary);font-weight:800}
+.switch{display:flex;justify-content:space-between;align-items:center;font-weight:800;cursor:pointer}
+.switch input{appearance:none;width:46px;height:26px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:.2s}
+.switch input::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.switch input:checked{background:var(--primary)}.switch input:checked::after{left:23px}
+
+/* panes */
+.tabs{display:none}
+main{flex:1;min-height:0;display:flex;position:relative}
+.pane{overflow-y:auto;min-width:0}
+#passage{flex:0 0 50%;background:var(--panel);padding:28px 36px}
+#passage h2{font-size:1.5em;color:var(--primary);margin:0}
+#passage h1{font-size:1.75em;text-align:center;line-height:1.3;margin:22px 0 14px}
+#passage p{margin:0 0 1.2em}
+#divider{flex:0 0 16px;cursor:col-resize;position:relative;touch-action:none}
+#divider span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:6px 2px;font-size:16px;line-height:1.2;user-select:none;z-index:2}
+#questions{flex:1;padding:26px 34px 90px}
+#questions h2{color:var(--primary);font-size:1.35em;margin:30px 0 14px}
+#questions h2:first-of-type{margin-top:0}
+.ital{font-style:italic}
+.opts{border-collapse:separate;border-spacing:0;width:100%;margin:16px 0 20px;background:var(--field);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.opts td{padding:10px 18px;vertical-align:top}
+.opts tr+tr td{border-top:1px solid var(--line)}
+.opts td:first-child{width:64px;font-weight:800;color:var(--primary)}
+.tfng{margin:14px 0 20px;padding:12px 18px;background:var(--field);border:1px solid var(--line);border-radius:14px}
+.tfng div{display:flex;gap:16px}.tfng b{flex:0 0 110px;color:var(--primary)}
+.block{background:var(--field);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:14px;box-shadow:0 6px 16px #6b4a3418;padding:8px 18px}
+.block:hover,.block:focus-within{border-left-color:var(--primary)}
+.q{display:flex;align-items:flex-start;gap:10px;padding:10px 0;scroll-margin:80px}
+.q .n{font-weight:800;color:var(--primary);min-width:28px;padding-top:5px}
+.q select{flex:none;width:130px;height:40px;padding:0 34px 0 14px;border:2px solid var(--line);border-radius:12px;box-shadow:0 3px 0 var(--line);appearance:none;cursor:pointer;font-weight:800;
+ background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238a6a58' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
+.q.tf select{width:158px}
+.q select:focus{border-color:var(--primary);box-shadow:0 3px 0 var(--deep);outline:none}
+.q .s{flex:1;padding-top:6px}
+.flag{opacity:0;width:32px;height:32px}
+.q:hover .flag,.q.cur .flag,.flag:focus-visible,.flag.on{opacity:1}
+.flag.on{color:var(--bad)}.flag.on svg{fill:currentColor}
+.q .gapin{width:180px;max-width:100%;height:36px;margin:0 4px;padding:0 10px;border:2px solid var(--line);border-radius:10px;box-shadow:0 3px 0 var(--line);background:var(--card);font-weight:800;text-align:center}
+.q .gapin::placeholder{color:var(--primary);opacity:1}
+.q .gapin:focus{border-color:var(--primary);box-shadow:0 3px 0 var(--deep);outline:none}
+.q.gap .s{line-height:2.6;padding-top:0}
+.q .ch{display:block;margin-top:6px}.q .ch b{display:inline-block;min-width:28px;color:var(--primary)}
+#passage .pl{display:block;margin-bottom:2px;color:var(--primary);font-family:Montserrat,Nunito,sans-serif}
+.q select.ok,.q .gapin.ok{border-color:var(--ok);box-shadow:0 3px 0 var(--ok)}.q select.bad,.q .gapin.bad{border-color:var(--bad);box-shadow:0 3px 0 var(--bad)}
+.q .gapin:disabled{opacity:1;color:var(--text);-webkit-text-fill-color:var(--text)}
+.q select:disabled{opacity:1;cursor:default}
+.exp{margin:0 0 8px 38px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:12px;font-size:.92em}
+.exp.bad{border-left-color:var(--bad)}
+#result{border:2px solid var(--primary);background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:20px;text-align:center;margin-bottom:26px}
+#result b{display:block;font-size:2.6em;font-weight:800;color:var(--primary);line-height:1.2}
+#result button{margin:12px 5px 4px}
+#result img{display:block;width:170px;height:140px;object-fit:contain;margin:0 auto 6px}
+#result .say{font-weight:800;font-size:1.15em;margin-bottom:4px}
+.arrows{position:absolute;right:22px;bottom:14px;display:flex;gap:10px}
+.arrows button{width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);box-shadow:0 4px 0 var(--line);font-size:22px;line-height:1}
+.arrows button:active{transform:translateY(4px);box-shadow:none}
+
+/* after submitting: result bird on each question, Locate beside the explanation */
+.mk{flex:none;width:42px;height:42px;object-fit:contain;margin-top:-1px}
+.exp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.why{flex:1 1 220px}
+.loc{display:inline-flex;flex:none;align-items:center;gap:4px;margin-left:auto;padding:0 0 4px;border:0;background:none;opacity:0;transition:transform .15s}
+.loc img{width:52px;height:50px;object-fit:contain}
+.loc span{display:block;padding:6px 18px;border-radius:12px;background:#9acb2e;color:#1f2d05;box-shadow:0 4px 0 #6f9e12;font-size:15px;font-weight:800}
+.item.over .loc,.loc:focus-visible,.loc.on{opacity:1}
+.loc:hover{transform:translateY(-1px)}
+.loc.on span{background:#4f7408;color:#fff;box-shadow:0 4px 0 #2f4604}
+.done .flag{display:none}
+@media(hover:none){.loc{opacity:1}}
+#passage .hit{background:var(--findbg);box-shadow:0 2px 0 var(--find)}
+
+/* bottom navigator */
+#nav{display:flex;align-items:center;justify-content:safe center;gap:8px;padding:12px;overflow-x:auto}
+#nav button{flex:none;width:36px;height:36px;border-radius:10px;border:2px dashed var(--line);background:transparent;color:var(--muted);font-size:14px;font-weight:800;position:relative}
+#nav button.done{border:2px solid var(--primary);background:var(--field);color:var(--text)}
+#nav button.cur{box-shadow:0 0 0 3px var(--amber);color:var(--text)}
+#nav button.flagged::after{content:"";position:absolute;top:0;right:0;width:9px;height:9px;border-radius:50%;background:var(--bad)}
+#nav button.ok,#nav button.bad{border-style:solid;color:#fff}
+#nav button.ok{background:var(--ok);border-color:var(--ok)}#nav button.bad{background:var(--bad);border-color:var(--bad)}
+
+/* highlight, notes */
+mark{background:var(--hl);color:inherit;cursor:pointer}
+mark.noted{border-bottom:2px solid var(--primary)}
+#pop{position:fixed;background:var(--text);color:var(--card);border-radius:10px;box-shadow:0 6px 16px #0004;display:flex;z-index:40;transform:translate(-50%,-115%)}
+#pop button{background:none;border:0;color:inherit;padding:8px 14px;font-size:14px;font-weight:800}
+#pop button+button{border-left:1px solid var(--muted)}
+#notes{position:absolute;right:0;top:0;bottom:0;width:min(320px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 16px 40px #0004;padding:18px;overflow-y:auto;z-index:20}
+#notes h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}
+#notes q{display:block;font-size:13px;color:var(--muted)}
+#notes textarea{width:100%;min-height:70px;margin:4px 0;border:2px solid var(--line);border-radius:12px;background:var(--field);padding:8px}
+#notes .del{border:0;background:none;color:var(--bad);font-size:13px;padding:0;margin-bottom:14px}
+
+/* modal */
+.back{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modal{background:var(--card);border:2px solid var(--line);border-top:5px solid var(--primary);border-radius:20px;box-shadow:0 20px 50px #0006;width:100%;max-width:760px;max-height:92vh;overflow:auto;padding:28px;text-align:center;position:relative}
+.modal.sm{max-width:440px}
+.modal h2{margin:6px 0 8px;font-size:22px}
+.modal .x{position:absolute;right:14px;top:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 24px;text-align:left}
+.grid div{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:9px 14px;color:var(--muted);overflow-wrap:anywhere}
+.grid div b{color:var(--text)}
+
+/* key vocab: dark yellow button, small pop-up under it */
+.vbtn{display:inline-flex;flex:none;align-items:center;gap:6px;height:46px;padding:0 14px 0 6px;border:0;border-radius:14px;background:#d99a00;color:#231700;box-shadow:0 4px 0 #94660a;font-weight:800;white-space:nowrap}
+.vbtn img{width:50px;height:50px;object-fit:contain}
+.vbtn:hover,.vbtn[aria-expanded=true]{background:#c48a00}
+.vbtn:active{transform:translateY(4px);box-shadow:none}
+#vocab{position:absolute;right:10px;top:6px;width:300px;max-width:calc(100% - 20px);max-height:min(430px,calc(100% - 12px));overflow-y:auto;z-index:20;background:var(--card);border:1px solid var(--line);border-top:4px solid #d99a00;border-radius:16px;box-shadow:0 14px 36px #0005;padding:10px 12px 4px;font-size:.92em;line-height:1.45}
+#vocab h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:1.05em}
+#vocab h3 .icon{width:28px;height:28px}
+.vtabs{display:flex;gap:6px;margin-bottom:8px}
+.vtabs button{flex:1;border:2px solid var(--line);border-radius:10px;background:var(--panel);padding:2px;font-weight:800;font-size:.9em;color:var(--muted)}
+.vtabs button.on{border-color:#d99a00;color:var(--text)}
+#vocab details{background:var(--field);border:1px solid var(--line);border-left:4px solid #d99a00;border-radius:10px;margin-bottom:6px;padding:0 12px}
+#vocab summary{-webkit-tap-highlight-color:transparent;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;cursor:pointer;list-style:none;font-weight:800}
+#vocab summary::-webkit-details-marker{display:none}
+#vocab summary::after{content:"+";font-size:1.25em;line-height:1;color:var(--muted)}
+#vocab details[open] summary::after{content:"−"}
+#vocab summary small{font-weight:600;color:var(--muted)}
+#vocab details p{margin:0 0 2px}
+.vi{font-weight:700}
+.sim{color:var(--muted)}.sim b{color:var(--text)}
+.vshow{margin:4px 0 10px;padding:1px 10px;border:2px solid #d99a00;border-radius:9px;background:var(--card);font-weight:800;font-size:.85em}
+#passage .hit.v{background:none;box-shadow:0 3px 0 #d99a00}
+/* key words are underlined in the passage; click one for its card */
+.kw{cursor:pointer;text-decoration:underline dotted #b07d10;text-decoration-thickness:1.5px;text-underline-offset:4px;text-decoration-skip-ink:none}
+.kw:hover,.kw.on{text-decoration-style:solid}
+.kw:has(.hit.v){text-decoration:none}
+:root[data-theme="dark"] .kw{text-decoration-color:#c9a45a}
+#tip{position:fixed;z-index:35;width:250px;max-width:calc(100% - 16px);background:var(--card);border:1px solid var(--line);border-top:4px solid #d99a00;border-radius:14px;box-shadow:0 12px 32px #0004;padding:8px 14px 10px;font-size:.9em;line-height:1.45}
+#tip div+div{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+#tip p{margin:2px 0 0}
+#tip small{color:var(--muted);font-weight:600}
+@media(max-width:1279px){.vbtn span{display:none}.vbtn{padding:0 8px}}
+@media(min-width:861px) and (max-width:1100px){#clock{width:210px}#clock .word{display:none}header .brand span{display:none}}
+@media(min-width:861px) and (max-width:960px){#full{display:none}#clock{width:170px}header{padding:10px}}
+
+@media(max-width:860px){
+ .vbtn{height:36px;width:42px;padding:0;justify-content:center;border-radius:10px;box-shadow:0 3px 0 #94660a}
+ .vbtn img{width:42px;height:42px}
+}
+@media(max-width:860px){
+ #exam{gap:8px;padding:8px}
+ header{grid-template-columns:auto 1fr auto;padding:8px;gap:6px}
+ .brand span,#full,.arrows,#divider{display:none}
+ .brand img{width:46px;height:46px}
+ #clock{width:auto;font-size:12px;padding:2px 8px 6px}#clock b{font-size:17px}#clock svg,#clock .word{display:none}
+ .actions{gap:4px}.primary,.outline{padding:5px 9px;font-size:13px}.actions .icon{width:32px}
+ .tabs{display:flex;gap:8px}
+ .tabs button{flex:1;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:6px;font-weight:800;color:var(--muted)}
+ .tabs button.on{border-color:var(--primary);color:var(--text)}
+ #passage,#questions{flex:1 1 100%!important;padding:18px}
+ main[data-view=passage] #questions,main[data-view=questions] #passage{display:none}
+ #nav{justify-content:flex-start;padding:8px}
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .q{flex-wrap:wrap}.q .s{flex:1 1 100%;order:3;padding-left:38px}.q .flag{margin-left:auto}
+ .q.gap{flex-wrap:nowrap}.q.gap .s{flex:1;min-width:0;order:0;padding-left:0}
+}
+@media(min-width:601px) and (max-width:860px){#clock{width:240px;justify-self:center}}
+@media(max-width:400px){
+ .brand{display:none}header{grid-template-columns:auto 1fr}.actions{gap:2px}.actions .primary,.actions .outline{padding:5px 6px}.actions .icon{width:29px}
+}
+</style>
+</head>
+<body>
+
+<div id="start">
+ <form class="card" id="form">
+  <img src="../assets/nest%20icon.png" alt="NEST logo">
+  <h1 id="heading"></h1>
+  <p>13 questions · 20 minutes</p>
+  <div id="resume" hidden><p>You have an unfinished attempt.</p><button type="button" class="primary" id="resumeBtn">Resume</button> <button type="button" class="outline" id="overBtn">Start over</button></div>
+  <div id="fields">
+   <label for="name">Student name</label><input id="name" autocomplete="off">
+   <label for="cls">Class code</label><input id="cls" autocomplete="off" placeholder="e.g. N04A">
+   <div class="err" id="err"></div>
+   <button class="primary">Start test</button>
+  </div>
+ </form>
+</div>
+
+<div id="exam" hidden>
+ <header>
+  <div class="brand"><img src="../assets/nest%20icon.png" alt="NEST"><span id="who"></span></div>
+  <div id="clock" role="timer">
+   <div class="t"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b id="num">20</b> <span id="unit">minutes</span> <span class="word">remaining</span></span></div>
+   <div class="bar"><i id="fill"></i></div>
+  </div>
+  <div class="actions">
+   <button class="icon" id="noteBtn" title="Notes" aria-label="Notes"><svg viewBox="0 0 24 24"><path d="M16 4H5v17h12v-4M8 9h6M8 13h4M14 16l7-7-2-2-7 7v2z"/></svg></button>
+   <button class="icon" id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5"/></svg></button>
+   <div class="menuwrap">
+    <button class="icon" id="menuBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <div id="settings" hidden>
+     <h3>Text size</h3>
+     <div class="sizes"><button data-fs="16">Standard</button><button data-fs="19">Large</button><button data-fs="22">Extra large</button></div>
+     <label class="switch">Dark mode <input type="checkbox" id="dark" role="switch"></label>
+    </div>
+   </div>
+   <button type="button" class="vbtn" id="vocabBtn" title="Key vocab" aria-label="Key vocab" aria-expanded="false" hidden><img src="../assets/yellow.png" alt=""><span>Key vocab</span></button>
+   <button class="outline" id="reviewBtn">Review</button>
+   <button class="primary" id="submitBtn">Submit</button>
+  </div>
+ </header>
+ <div class="tabs"><button data-v="passage" class="on">Passage</button><button data-v="questions">Questions</button></div>
+ <main id="main" data-view="passage">
+  <section class="pane" id="passage"></section>
+  <div id="divider" role="separator" tabindex="0" aria-label="Resize panels"><span>⇔</span></div>
+  <section class="pane" id="questions"></section>
+  <div class="arrows"><button id="prev" aria-label="Previous question">‹</button><button id="next" aria-label="Next question">›</button></div>
+  <aside id="notes" hidden></aside>
+  <aside id="vocab" aria-label="Key vocab" hidden></aside>
+ </main>
+ <footer><nav id="nav" aria-label="Questions"></nav></footer>
+</div>
+
+<div id="tip" role="status" hidden></div>
+<div id="pop" hidden><button id="popNote">Note</button><button id="popHl">Highlight</button></div>
+<div class="back" id="modal" hidden><div class="modal" role="dialog" aria-modal="true" id="box"></div></div>
+
+<script>
+/* ================= EDIT THIS BLOCK FOR EACH EXERCISE ================= */
+/* "find" = the exact sentence(s) in the passage that hold the answer. The Locate button highlights them. */
+/* vocab: "find" = the exact words in the passage that "Show in passage" highlights. */
+const TEST = {
+ "id": "nest_reading_ex2_ielts",
+ "number": 2,
+ "part": 2,
+ "minutes": 20,
+ "sheetUrl": "https://script.google.com/macros/s/AKfycbxL7UqB79-fNZmL1Dskt5wOVgaur4qcYuyQvWosRVCWEFBg-clReIKD6BzGzf4cJkbz/exec",
+ "title": "Ecological Intelligence of Bees",
+ "lettered": true,
+ "passage": [
+  "Sometime in the early Cretaceous period of the Earth’s history, hunting wasps of a certain type became bees by adopting a vegetarian diet: they began to rely more and more on the pollen of plants as a source of protein for themselves and their offspring, as an alternative to insects. In so doing, they accidentally transported pollen on their bodies to other plants of the same species, bringing about pollination. The stage was thus set for a succession of ever-closer mutual adaptations of bees and flowering plants. In particular, flowers began to reward bees for their unwitting role in their reproduction by providing richer sources of pollen and another source of nutrition, nectar.",
+  "Today about 15 per cent of our diet consists of crops which are pollinated by bees. The meat and other animal products we consume are ultimately derived from bee-pollinated forage crops, and account for another 15 per cent. It follows that around one third of our food is directly or indirectly dependent on the pollinating services of bees. On a global basis, the annual value of agricultural crops dependent on the pollination services of bees is estimated at £1,000 million (US$1,590 million). Much of this pollination is due to honey bees, and in monetary terms it exceeds the value of the annual honey crop by a factor of fifty.",
+  "But the apparently harmonious relationship between bees and plants conceals a conflict of interests. Although flowers need bees and vice versa, it pays each partner to minimise its costs and maximise its profits. This may sound like an extreme case of attributing human qualities to non-human species, but using the marketplace and the principles of double-entry book keeping as metaphors may give us some insights into what is really going on between bees and flowering plants. In the real world, both flower and bee operate in a competitive marketplace. A community of retailers, the flowers, seek to attract more or less discriminating consumers, the bees. Each flower has to juggle the costs and benefits of investing in advertising, by colour and scent, and providing rewards, nectar and pollen. Clearly, a species which depends on cross-pollination is on a knife-edge: it must provide sufficient nectar to attract the interest of a bee, but not enough to satisfy all of its needs in one visit. A satiated bee would return to its nest rather than visit another flower. The bee, on the other hand, is out to get the maximum amount of pollen and nectar. It must assess the quality and quantity of rewards which are on offer and juggle its energy costs so that it makes a calorific profit on each foraging trip. The apparent harmony between plants and bees is therefore not all that it seems. Instead, it is an equilibrium based on compromises between the competing interests of the protagonists.",
+  "This sounds remarkably like the ideas of the 18th-century economist Adam Smith. In his book, The Wealth of Nations, Smith postulated that in human society the competitive interactions of different ‘economic units’ eventually resulted in a balanced, or ‘harmonious’ society. One might predict, therefore, that economists would find the relationships between bees and plants of some interest. This is the case in Israel, where economists are collaborating with botanists and entomologists in a long-term study of the pollination biology of the native flora, in an attempt to understand the dynamics of the relationship between communities of bees and plants.",
+  "This sort of study is of more than passing academic interest. It is important that authorities understand the dynamic relationships between plants and their pollinators. This is especially true when, say, devising conservation policies. A good example comes from the forests of tropical South America. Here, as in all rainforests, there is a high diversity of tree species. There may be more than 120 per acre, but in a given acre there may only be one or two individuals of any one species. These trees are pollinated by large, fast-flying bees. There is evidence that certain types of bees learn the distribution of these scattered trees and forage regularly along the same routes. This is called ‘trap-lining’ and the bees forage for up to 23 km from their nests. The bees are therefore acting as long-distance pollinators.",
+  "An issue of current concern in tropical forest conservation is that of trying to estimate the minimum sustainable size of ‘islands’ of forest reserve in areas where large-scale felling is taking place. There is much discussion on seed dispersal distances. But this is only one half of the equation, so far as the reproduction of trees is concerned. There is another question that must be addressed in order to calculate whether proposed forest reserves are close enough to the nearest large tract of forest: ‘what is the flight range of these long-distance foragers?’ We need to know much more about bees and their relationships with plants before this question can be answered.",
+  "Bees, then, are vital to our survival. Furthermore, much of the visual impact of human environments derives from vegetation, and most vegetation is dependent on bees for pollination. Thus, as pollinators of crops and natural vegetation, bees occupy key positions in the web of relationships which sustain the living architecture of our planet."
+ ],
+ "vocab": {
+  "words": [
+   {
+    "term": "mutual",
+    "type": "adj",
+    "vi": "lẫn nhau, đôi bên",
+    "similar": [
+     "shared",
+     "reciprocal"
+    ],
+    "find": "mutual"
+   },
+   {
+    "term": "conceal",
+    "type": "v",
+    "vi": "che giấu",
+    "similar": [
+     "hide",
+     "mask"
+    ],
+    "find": "conceals"
+   },
+   {
+    "term": "juggle",
+    "type": "v",
+    "vi": "xoay xở, cân đối nhiều thứ cùng lúc",
+    "similar": [
+     "balance",
+     "manage"
+    ],
+    "find": "juggle"
+   },
+   {
+    "term": "compromise",
+    "type": "n",
+    "vi": "sự thỏa hiệp",
+    "similar": [
+     "trade-off",
+     "concession"
+    ],
+    "find": "compromises"
+   },
+   {
+    "term": "devise",
+    "type": "v",
+    "vi": "nghĩ ra, vạch ra",
+    "similar": [
+     "design",
+     "formulate"
+    ],
+    "find": "devising"
+   }
+  ],
+  "phrases": [
+   {
+    "term": "bring about",
+    "vi": "dẫn đến, mang lại",
+    "similar": [
+     "give rise to"
+    ],
+    "find": "bringing about"
+   },
+   {
+    "term": "a conflict of interests",
+    "vi": "sự xung đột lợi ích",
+    "similar": [
+     "a clash of interests"
+    ],
+    "find": "conflict of interests"
+   },
+   {
+    "term": "on a global basis",
+    "vi": "trên phạm vi toàn cầu",
+    "similar": [
+     "on a worldwide scale"
+    ],
+    "find": "On a global basis"
+   },
+   {
+    "term": "conservation policies",
+    "vi": "chính sách bảo tồn",
+    "similar": [
+     "environmental protection measures"
+    ],
+    "find": "conservation policies"
+   },
+   {
+    "term": "large-scale felling",
+    "vi": "việc chặt cây trên quy mô lớn",
+    "similar": [
+     "mass deforestation"
+    ],
+    "find": "large-scale felling"
+   }
+  ]
+ },
+ "groups": [
+  {
+   "heading": "Questions 1-5",
+   "options": [
+    "i",
+    "ii",
+    "iii",
+    "iv",
+    "v",
+    "vi",
+    "vii",
+    "viii"
+   ],
+   "intro": "<p>Reading Passage 2 has seven paragraphs, <b>A-G</b>.</p><p class=\"ital\">Choose the correct heading for paragraphs <b>A, B, D, E</b> and <b>F</b> from the list of headings below.</p><p class=\"ital\">Choose the correct number, <b>i-viii</b>, in boxes <b>1-5</b> below.</p><p><b>List of Headings</b></p><table class=\"opts\"><tr><td>i</td><td>Parallels between bee and human activities</td></tr><tr><td>ii</td><td>An evolutionary turning point</td></tr><tr><td>iii</td><td>A lack of total co-operation</td></tr><tr><td>iv</td><td>The preservation of individual plant species</td></tr><tr><td>v</td><td>The commercial value of bees</td></tr><tr><td>vi</td><td>The structure of flowering plants</td></tr><tr><td>vii</td><td>The pursuit of self-interest</td></tr><tr><td>viii</td><td>The need for further research</td></tr></table><p><i>Example:</i> Paragraph C &nbsp; <b>vii</b></p>",
+   "questions": [
+    {
+     "n": 1,
+     "text": "Paragraph A",
+     "answer": "ii",
+     "why": "An evolutionary turning point: hunting wasps became bees by adopting a vegetarian diet.",
+     "find": [
+      "Sometime in the early Cretaceous period of the Earth’s history, hunting wasps of a certain type became bees by adopting a vegetarian diet:",
+      "The stage was thus set for a succession of ever-closer mutual adaptations of bees and flowering plants."
+     ]
+    },
+    {
+     "n": 2,
+     "text": "Paragraph B",
+     "answer": "v",
+     "why": "The commercial value of bees: crops that depend on bee pollination are worth an estimated £1,000 million a year.",
+     "find": [
+      "On a global basis, the annual value of agricultural crops dependent on the pollination services of bees is estimated at £1,000 million (US$1,590 million).",
+      "in monetary terms it exceeds the value of the annual honey crop by a factor of fifty."
+     ]
+    },
+    {
+     "n": 3,
+     "text": "Paragraph D",
+     "answer": "i",
+     "why": "Parallels between bee and human activities: bees and flowers are compared to Adam Smith’s ideas about human society.",
+     "find": [
+      "This sounds remarkably like the ideas of the 18th-century economist Adam Smith.",
+      "Smith postulated that in human society the competitive interactions of different ‘economic units’ eventually resulted in a balanced, or ‘harmonious’ society."
+     ]
+    },
+    {
+     "n": 4,
+     "text": "Paragraph E",
+     "answer": "iv",
+     "why": "The preservation of individual plant species: understanding pollinators matters when devising conservation policies.",
+     "find": [
+      "It is important that authorities understand the dynamic relationships between plants and their pollinators. This is especially true when, say, devising conservation policies."
+     ]
+    },
+    {
+     "n": 5,
+     "text": "Paragraph F",
+     "answer": "viii",
+     "why": "The need for further research: we need to know much more about bees before the question can be answered.",
+     "find": "We need to know much more about bees and their relationships with plants before this question can be answered."
+    }
+   ]
+  },
+  {
+   "heading": "Questions 6-12",
+   "gap": true,
+   "intro": "<p>Complete the sentences below.</p><p class=\"ital\">Choose <b>NO MORE THAN TWO WORDS AND/OR A NUMBER</b> from the passage for each answer.</p><p class=\"ital\">Write your answers in boxes <b>6-12</b> below.</p>",
+   "questions": [
+    {
+     "n": 6,
+     "text": "Hunting wasps used to feed on other ___ , rather than on vegetation.",
+     "answer": "insects",
+     "why": "They came to rely on pollen as an alternative to insects.",
+     "find": "they began to rely more and more on the pollen of plants as a source of protein for themselves and their offspring, as an alternative to insects."
+    },
+    {
+     "n": 7,
+     "text": "Flowering plants started to reward bees with rich pollen and an additional food in the form of ___ .",
+     "answer": "nectar",
+     "why": "Flowers provided richer pollen and another source of nutrition, nectar.",
+     "find": "flowers began to reward bees for their unwitting role in their reproduction by providing richer sources of pollen and another source of nutrition, nectar."
+    },
+    {
+     "n": 8,
+     "text": "Approximately ___ of human food production relies on the activity of bees.",
+     "answer": "one third",
+     "accept": [
+      "1/3"
+     ],
+     "why": "Around one third of our food depends on the pollinating services of bees.",
+     "find": "It follows that around one third of our food is directly or indirectly dependent on the pollinating services of bees."
+    },
+    {
+     "n": 9,
+     "text": "If the process of ___ is to take place effectively, bees need to travel from one flower to another before going back to the nest.",
+     "answer": "cross-pollination",
+     "why": "A species that depends on cross-pollination must not satisfy a bee in one visit.",
+     "find": [
+      "Clearly, a species which depends on cross-pollination is on a knife-edge:",
+      "A satiated bee would return to its nest rather than visit another flower."
+     ]
+    },
+    {
+     "n": 10,
+     "text": "Bees need to balance the ___ of each trip against the calorific rewards they obtain.",
+     "answer": "energy costs",
+     "why": "A bee juggles its energy costs so that it makes a calorific profit on each foraging trip.",
+     "find": "It must assess the quality and quantity of rewards which are on offer and juggle its energy costs so that it makes a calorific profit on each foraging trip."
+    },
+    {
+     "n": 11,
+     "text": "There can be over 120 different ___ in an acre of rainforest.",
+     "answer": "tree species",
+     "why": "There is a high diversity of tree species, with more than 120 per acre.",
+     "find": "Here, as in all rainforests, there is a high diversity of tree species. There may be more than 120 per acre,"
+    },
+    {
+     "n": 12,
+     "text": "The bees that pollinate large forests regularly practise an activity known as ___ .",
+     "answer": "trap-lining",
+     "why": "Foraging regularly along the same routes is called trap-lining.",
+     "find": [
+      "forage regularly along the same routes.",
+      "This is called ‘trap-lining’"
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Question 13",
+   "options": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "intro": "<p>Choose the correct letter, <b>A, B, C</b> or <b>D</b>.</p><p class=\"ital\">Choose the correct letter in box <b>13</b> below.</p>",
+   "questions": [
+    {
+     "n": 13,
+     "text": "Which is the best title for Reading Passage 2?",
+     "answer": "A",
+     "choices": [
+      "The Ecological Importance of Bees",
+      "The Evolutionary History of Bees",
+      "The Social Behaviour of Bees",
+      "The Geographical Distribution of Bees"
+     ],
+     "why": "The Ecological Importance of Bees: the passage ends on the key role bees play in sustaining life on our planet.",
+     "find": [
+      "Bees, then, are vital to our survival.",
+      "bees occupy key positions in the web of relationships which sustain the living architecture of our planet."
+     ]
+    }
+   ]
+  }
+ ]
+};
+/* ===================================================================== */
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)];
+const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
+const set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY = TEST.id, DUR = TEST.minutes * 60;
+const NAME = `NEST: Reading Exercise ${TEST.number}. ${TEST.title}`;
+document.title = $('heading').textContent = NAME;
+const Q = {}; TEST.groups.forEach(g => g.questions.forEach(q => Q[q.n] = {...q, options: g.options, tf: g.tf, gap: g.gap}));
+const NUMS = Object.keys(Q).map(Number), TOTAL = NUMS.length;
+let S = null, timer = null, cur = NUMS[0], done = false, results = {};
+const save = () => { if (S && !done) set(KEY, JSON.stringify(S)) };
+
+/* key words and phrases, marked where each first appears; where two overlap, both cards show */
+const KW = TEST.vocab ? [...TEST.vocab.words, ...TEST.vocab.phrases] : [];
+const spots = KW.map((w, i) => { const p = TEST.passage.findIndex(t => t.includes(w.find)), a = p < 0 ? 0 : TEST.passage[p].indexOf(w.find); return {i, p, a, b: a + w.find.length} });
+function para(t, n) {
+  const here = spots.filter(s => s.p === n), cuts = [...new Set([0, t.length, ...here.flatMap(s => [s.a, s.b])])].sort((x, y) => x - y);
+  return cuts.slice(1).map((end, j) => {
+    const start = cuts[j], text = esc(t.slice(start, end));
+    const ids = here.filter(s => s.a <= start && s.b >= end).sort((x, y) => (x.b - x.a) - (y.b - y.a)).map(s => s.i);
+    return ids.length ? `<span class="kw" data-k="${ids}" role="button" tabindex="0">${text}</span>` : text;
+  }).join('');
+}
+
+/* build passage, questions, navigator */
+const found = q => [].concat(q.find || []).filter(s => TEST.passage.some(p => p.includes(s)));
+NUMS.forEach(n => { if (found(Q[n]).length < [].concat(Q[n].find || []).length) console.warn(`Question ${n}: "find" text is not in the passage`) });
+$('passage').innerHTML = `<h2>PART ${TEST.part}</h2><div>You should spend about ${TEST.minutes} minutes on Questions <b>${NUMS[0]}-${NUMS[TOTAL-1]}</b>, which are based on Reading Passage ${TEST.part} below.</div><h1>${esc(TEST.title)}</h1>` + TEST.passage.map((p, n) => `${TEST.lettered ? `<b class="pl">${'ABCDEFGHIJ'[n]}</b>` : ''}<p>${para(p, n)}</p>`).join('');
+// a question is either a dropdown, or (gap: true) a box typed into where "___" stands in its sentence
+const field = (q, g) => {
+  if (g.gap) return `<span class="s">${esc(q.text).replace('___', `<input type="text" class="gapin" id="s${q.n}" placeholder="${q.n}" aria-label="Question ${q.n}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">`)}</span>`;
+  const choices = (q.choices || []).map((c, i) => `<span class="ch"><b>${g.options[i]}</b> ${esc(c)}</span>`).join('');
+  return `<select id="s${q.n}" aria-label="Question ${q.n}"><option value=""></option>${g.options.map(o => `<option>${o}</option>`).join('')}</select><span class="s">${esc(q.text)}${choices}</span>`;
+};
+$('questions').innerHTML = '<div id="result" hidden></div>' + TEST.groups.map(g => `<h2>${g.heading}</h2>${g.intro}<div class="block">` +
+  g.questions.map(q => `<div class="item"><div class="q${g.tf ? ' tf' : ''}${g.gap ? ' gap' : ''}" id="q${q.n}" data-n="${q.n}"><span class="n">${q.n}.</span><img class="mk" id="m${q.n}" alt="" hidden>${field(q, g)}<button type="button" class="icon flag" aria-label="Bookmark question ${q.n}" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div><div class="exp" id="e${q.n}" hidden></div></div>`).join('') + '</div>').join('');
+NUMS.forEach(n => { const b = document.createElement('button'); b.textContent = n; b.id = 'n' + n; b.onclick = () => go(n); $('nav').appendChild(b) });
+
+function paint() {
+  NUMS.forEach(n => {
+    const b = $('n' + n), flag = !!S.flags[n];
+    b.classList.toggle('done', !!S.ans[n] && !done);
+    b.classList.toggle('cur', n === cur && !done);
+    b.classList.toggle('flagged', flag && !done);
+    $('q' + n).classList.toggle('cur', n === cur && !done);
+    const f = $('q' + n).querySelector('.flag'); f.classList.toggle('on', flag); f.setAttribute('aria-pressed', flag);
+  });
+}
+const scrolled = {};
+function view(v) {
+  hideTip();
+  all('.pane').forEach(p => { if (p.offsetParent) scrolled[p.id] = p.scrollTop });
+  $('main').dataset.view = v; all('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  all('.pane').forEach(p => { if (p.offsetParent && p.id in scrolled) p.scrollTop = scrolled[p.id] });
+}
+function go(n) { cur = n; vocab(false); view('questions'); $('q' + n).scrollIntoView({behavior: 'smooth', block: 'center'}); if (!done) $('s' + n).focus({preventScroll: true}); paint() }
+$('questions').addEventListener('focusin', e => { const r = e.target.closest('.q'); if (r) { cur = +r.dataset.n; paint() } });
+const answer = e => { const r = e.target.closest('.q'); if (!r || done) return; S.ans[r.dataset.n] = e.target.value.trim(); cur = +r.dataset.n; paint(); save() };
+['input', 'change'].forEach(t => $('questions').addEventListener(t, answer));
+$('questions').addEventListener('click', e => { const l = e.target.closest('.loc'); if (l) return locate(+l.dataset.n); const f = e.target.closest('.flag'); if (!f || done) return; const n = f.closest('.q').dataset.n; S.flags[n] = !S.flags[n]; paint(); save() });
+$('prev').onclick = () => go(NUMS[Math.max(0, NUMS.indexOf(cur) - 1)]);
+$('next').onclick = () => go(NUMS[Math.min(TOTAL - 1, NUMS.indexOf(cur) + 1)]);
+all('.tabs button').forEach(b => b.onclick = () => { vocab(false, true); view(b.dataset.v) });
+
+/* settings: text size, dark mode (light is the default) */
+function textSize(px) { document.documentElement.style.setProperty('--fs', px + 'px'); all('.sizes button').forEach(b => b.classList.toggle('on', b.dataset.fs == px)); set('nest_ielts_fs', px) }
+function theme(t) { document.documentElement.dataset.theme = t; $('dark').checked = t === 'dark'; set('nest_ielts_theme', t) }
+all('.sizes button').forEach(b => b.onclick = () => textSize(b.dataset.fs));
+$('dark').onchange = e => theme(e.target.checked ? 'dark' : 'light');
+textSize(get('nest_ielts_fs') || 16); theme(get('nest_ielts_theme') || 'light');
+$('menuBtn').onclick = e => { e.stopPropagation(); $('settings').hidden = !$('settings').hidden };
+document.addEventListener('click', e => { if (!e.target.closest('#settings')) $('settings').hidden = true });
+$('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+
+/* draggable divider */
+const size = p => $('passage').style.flexBasis = Math.min(70, Math.max(30, p)) + '%';
+$('divider').onpointerdown = e => { $('divider').setPointerCapture(e.pointerId); $('divider').onpointermove = m => size(m.clientX / innerWidth * 100) };
+$('divider').onpointerup = () => $('divider').onpointermove = null;
+$('divider').onkeydown = e => { const d = {ArrowLeft: -2, ArrowRight: 2}[e.key]; if (d) size($('passage').offsetWidth / innerWidth * 100 + d) };
+
+/* locate: highlight where the answer is; only one question at a time */
+let located = null;
+function unlocate() {
+  all('#passage .hit').forEach(h => { const p = h.closest('p'); h.replaceWith(...h.childNodes); p.normalize() });
+  all('.loc').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', false) });
+  all('.vshow').forEach(b => b.textContent = 'Show in passage');
+  located = shown = null;
+}
+function spot(text, cls = 'hit') {
+  const p = all('#passage p').find(x => x.textContent.includes(text));
+  const start = p.textContent.indexOf(text), end = start + text.length;
+  const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  let pos = 0;
+  nodes.forEach(node => {  // the sentence may be split up by the student's own highlights
+    const len = node.length, a = Math.max(start - pos, 0), b = Math.min(end - pos, len);
+    pos += len;
+    if (a >= b) return;
+    const mid = node.splitText(a); mid.splitText(b - a);
+    const hit = document.createElement('span'); hit.className = cls;
+    mid.before(hit); hit.appendChild(mid);
+  });
+}
+function locate(n) {
+  const again = located === n;
+  unlocate();
+  if (again || !done) return;
+  located = n;
+  found(Q[n]).forEach(s => spot(s));
+  const b = document.querySelector(`.loc[data-n="${n}"]`); b.classList.add('on'); b.setAttribute('aria-pressed', true);
+  view('passage');
+  document.querySelector('#passage .hit').scrollIntoView({behavior: 'smooth', block: 'center'});
+}
+
+/* show Locate on the question under the cursor. Tracked here instead of CSS :hover,
+   which some browsers only update after a click, or leave behind while scrolling */
+let mouse = null, over = null;
+function point() {
+  const item = (mouse && document.elementFromPoint(mouse.x, mouse.y)?.closest('#questions .item')) || null;
+  if (item === over) return;
+  over?.classList.remove('over'); over = item; over?.classList.add('over');
+}
+const track = e => { if (e.pointerType === 'touch') return; mouse = {x: e.clientX, y: e.clientY}; point() };
+['pointermove', 'pointerover', 'pointerdown'].forEach(t => document.addEventListener(t, track, {passive: true}));
+document.documentElement.addEventListener('pointerleave', () => { mouse = null; point() });
+$('questions').addEventListener('scroll', point, {passive: true});
+
+/* key vocab: words and phrases for this passage, open during and after the test */
+let shown = null;
+const VOCAB = TEST.vocab ? [...TEST.vocab.words, ...TEST.vocab.phrases] : [];
+const inPassage = s => TEST.passage.some(p => p.includes(s));
+function vocab(open, keep) {
+  if (!open && $('vocab').hidden) return;
+  hideTip(); $('vocab').hidden = !open; $('vocabBtn').setAttribute('aria-expanded', open);
+  if (open) { $('notes').hidden = true } else if (!keep && shown !== null) unlocate();
+}
+if (VOCAB.length) {
+  const card = w => `<details name="vocab-card"><summary><span>${esc(w.term)}${w.type ? ` <small>(${esc(w.type)})</small>` : ''}</span></summary><p class="vi" lang="vi">${esc(w.vi)}</p><p class="sim">Similar: <b>${w.similar.map(esc).join(', ')}</b></p>${inPassage(w.find) ? `<button type="button" class="vshow" data-i="${VOCAB.indexOf(w)}">Show in passage</button>` : ''}</details>`;
+  VOCAB.forEach(w => { if (!inPassage(w.find)) console.warn(`Vocab "${w.term}": "find" text is not in the passage`) });
+  const {words, phrases} = TEST.vocab;
+  $('vocab').innerHTML = `<h3>Key vocab <button type="button" class="icon" id="vclose" aria-label="Close key vocab">✕</button></h3><div class="vtabs"><button type="button" data-t="words" class="on">Words (${words.length})</button><button type="button" data-t="phrases">Phrases (${phrases.length})</button></div><div data-list="words">${words.map(card).join('')}</div><div data-list="phrases" hidden>${phrases.map(card).join('')}</div>`;
+  $('vocabBtn').hidden = false;
+}
+$('vocabBtn').onclick = () => vocab($('vocab').hidden);
+// The picture files keep their wide empty margins, so each one is zoomed to its drawing.
+// name: [side of the square file, left, top, right, bottom of the drawing]
+const ART = {
+  'doubt.png': [1500, 283, 144, 1380, 1339], 'green.png': [300, 82, 52, 206, 235], 'red.png': [300, 88, 69, 214, 213],
+  'yellow.png': [300, 62, 50, 215, 223], 'lotus.png': [2048, 308, 274, 1768, 1837], 'approved.png': [1500, 185, 196, 1280, 1345],
+  'queencard.png': [2048, 570, 285, 1536, 1656], 'melted.png': [2048, 254, 636, 1908, 1346]
+};
+function fitArt(img) {
+  const a = ART[(img.getAttribute('src') || '').split('/').pop()];
+  const css = getComputedStyle(img), W = parseFloat(css.width), H = parseFloat(css.height);
+  if (!a || img.naturalWidth !== a[0] || img.naturalHeight !== a[0] || !W || !H) { img.style.transform = img.style.clipPath = ''; return; }
+  const [S, x0, y0, x1, y1] = a, m = Math.min(W, H), k = Math.min(W / (x1 - x0), H / (y1 - y0)) * S / m;
+  img.style.transform = `scale(${k}) translate(${(.5 - (x0 + x1) / 2 / S) * m / W * 100}%, ${(.5 - (y0 + y1) / 2 / S) * m / H * 100}%)`;
+  const edge = (part, full) => `${((full - m) / 2 + part * m) / full * 100}%`;
+  img.style.clipPath = `inset(${edge(y0 / S, H)} ${edge(1 - x1 / S, W)} ${edge(1 - y1 / S, H)} ${edge(x0 / S, W)})`;
+}
+document.addEventListener('load', e => { if (e.target.tagName === 'IMG') fitArt(e.target); }, true);
+[...document.images].forEach(i => { if (i.complete && i.naturalWidth) fitArt(i); });
+$('vocab').addEventListener('click', e => {
+  if (e.target.closest('#vclose')) return vocab(false);
+  const t = e.target.closest('[data-t]');
+  if (t) return all('#vocab [data-t]').forEach(b => { b.classList.toggle('on', b === t); $('vocab').querySelector(`[data-list="${b.dataset.t}"]`).hidden = b !== t });
+  const s = e.target.closest('.vshow'); if (!s) return;
+  const i = +s.dataset.i, again = shown === i;
+  unlocate(); if (again) return;
+  shown = i; spot(VOCAB[i].find, 'hit v'); s.textContent = 'Clear';
+  if (matchMedia('(max-width:860px)').matches) vocab(false, true);
+  view('passage');
+  document.querySelector('#passage .hit').scrollIntoView({behavior: 'smooth', block: 'center'});
+});
+
+/* card for an underlined word */
+let tipOn = null;
+function hideTip() { $('tip').hidden = true; tipOn?.classList.remove('on'); tipOn = null }
+function showTip(el, y) {
+  const again = tipOn === el; hideTip(); if (again) return;
+  tipOn = el; el.classList.add('on');
+  const t = $('tip');
+  t.innerHTML = el.dataset.k.split(',').map(i => { const w = KW[i]; return `<div><b>${esc(w.term)}</b>${w.type ? ` <small>(${esc(w.type)})</small>` : ''}<p class="vi" lang="vi">${esc(w.vi)}</p><p class="sim">Similar: <b>${w.similar.map(esc).join(', ')}</b></p></div>` }).join('');
+  t.hidden = false;
+  const rects = [...el.getClientRects()], r = rects.find(x => y >= x.top && y <= x.bottom) || rects[0];
+  t.style.left = Math.max(8, Math.min(innerWidth - t.offsetWidth - 8, r.left)) + 'px';
+  t.style.top = (r.bottom + t.offsetHeight + 12 < innerHeight ? r.bottom + 8 : r.top - t.offsetHeight - 8) + 'px';
+}
+$('passage').addEventListener('click', e => { const k = e.target.closest('.kw'); if (k && getSelection().isCollapsed) showTip(k, e.clientY) });
+$('passage').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.kw')) { e.preventDefault(); showTip(e.target) } });
+document.addEventListener('click', e => { if (!e.target.closest('.kw,#tip')) hideTip() });
+$('passage').addEventListener('scroll', hideTip, {passive: true});
+addEventListener('resize', hideTip);
+
+/* highlight + notes */
+let range = null, marks = [];
+document.addEventListener('pointerup', e => {
+  if (e.target.closest('#pop')) return;
+  if (e.target.closest('input')) { $('pop').hidden = true; return }
+  setTimeout(() => {
+    const s = getSelection();
+    if (s.isCollapsed || !s.toString().trim() || !s.anchorNode.parentElement.closest('#passage,#questions')) { $('pop').hidden = true; return }
+    range = s.getRangeAt(0); const r = range.getBoundingClientRect();
+    Object.assign($('pop').style, {left: r.left + r.width / 2 + 'px', top: r.top + 'px'}); $('pop').hidden = false;
+  });
+});
+function mark() {
+  const m = document.createElement('mark');
+  const top = range.commonAncestorContainer;  // only underlines or highlights may be cut in half
+  const cuttable = n => { for (n = n.nodeType === 3 ? n.parentElement : n; n && n !== top; n = n.parentElement) if (!n.matches('.kw,.hit,mark')) return false; return true };
+  try { range.surroundContents(m) } catch (e) {
+    if (!cuttable(range.startContainer) || !cuttable(range.endContainer)) { say('Select text inside one paragraph', 'Highlighting works within a single paragraph or line.'); return null }
+    m.appendChild(range.extractContents()); range.insertNode(m);
+  }
+  m.onclick = e => e.target.closest('input') || (m.querySelector('.kw') && e.target.closest('.kw')) ? null : m.dataset.i === undefined ? m.replaceWith(...m.childNodes) : showNotes();
+  getSelection().removeAllRanges(); $('pop').hidden = true; return m;
+}
+$('popHl').onclick = mark;
+$('popNote').onclick = () => { const m = mark(); if (!m) return; m.classList.add('noted'); m.dataset.i = marks.length; marks.push({el: m, text: ''}); showNotes(); $('notes').querySelector('textarea:last-of-type')?.focus() };
+function showNotes() {
+  const n = $('notes'); n.hidden = false;
+  n.innerHTML = '<h3>Notes <button class="icon" aria-label="Close notes">✕</button></h3>' + (marks.some(Boolean) ? '' : '<p>Select text, then choose Note.</p>');
+  n.querySelector('.icon').onclick = () => n.hidden = true;
+  marks.forEach((x, i) => {
+    if (!x) return;
+    const d = document.createElement('div');
+    d.innerHTML = `<q>${esc(x.el.textContent)}</q><textarea aria-label="Note"></textarea><button class="del">Delete note</button>`;
+    const t = d.querySelector('textarea'); t.value = x.text; t.oninput = () => x.text = t.value;
+    d.querySelector('.del').onclick = () => { x.el.replaceWith(...x.el.childNodes); marks[i] = null; showNotes() };
+    n.appendChild(d);
+  });
+}
+$('noteBtn').onclick = () => { vocab(false); $('notes').hidden ? showNotes() : $('notes').hidden = true };
+
+/* modals */
+function modal(html, small) {
+  $('box').className = 'modal' + (small ? ' sm' : ''); $('box').innerHTML = '<button class="icon x" aria-label="Close" data-close>✕</button>' + html;
+  $('modal').hidden = false; $('box').querySelector('.primary')?.focus();
+}
+const close = () => $('modal').hidden = true;
+$('modal').onclick = e => { if (e.target.closest('[data-close]') || e.target === $('modal')) close() };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { close(); hideTip(); vocab(false); $('settings').hidden = true } });
+const say = (h, p) => modal(`<h2>${h}</h2><p>${p}</p><button class="primary" data-close>Close</button>`, true);
+$('reviewBtn').onclick = () => modal('<h2>Review your answers</h2><div>* This window is to review your answers only, you cannot change the answers in here</div><div class="grid">' +
+  NUMS.map(n => `<div>Q${n}: <b>${esc(S.ans[n] || '')}</b></div>`).join('') + '</div><button class="primary" data-close style="min-width:180px">Close</button>');
+$('submitBtn').onclick = () => {
+  const left = NUMS.filter(n => !S.ans[n]).length;
+  modal(`<h2>Submit your answers?</h2><p>${left ? `You have ${left} unanswered question${left > 1 ? 's' : ''}.` : 'You have answered every question.'} You cannot change answers after submitting.</p><button class="outline" data-close>Keep working</button> <button class="primary" id="yes">Submit</button>`, true);
+  $('yes').onclick = () => finish(false);
+};
+
+/* timer + progress bar */
+function tick() {
+  const left = Math.max(0, Math.round((S.end - Date.now()) / 1000));
+  $('num').textContent = left >= 60 ? Math.ceil(left / 60) : left;
+  $('unit').textContent = left >= 60 ? (left > 60 ? 'minutes' : 'minute') : 'seconds';
+  $('fill').style.width = left / DUR * 100 + '%';
+  $('clock').className = left <= 300 ? 'low' : left <= 600 ? 'warn' : '';
+  $('clock').title = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  if (!left) finish(true);
+}
+
+/* start / resume */
+function enter() {
+  $('start').hidden = true; $('exam').hidden = false;
+  $('who').textContent = `${S.name} · ${S.code}`;
+  NUMS.forEach(n => $('s' + n).value = S.ans[n] || '');
+  paint(); save(); tick(); if (!done) timer = setInterval(tick, 1000);
+}
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const name = $('name').value.trim(), code = $('cls').value.trim();
+  if (!name || !code) { $('err').textContent = 'Enter your name and class code.'; return }
+  S = {name, code, end: Date.now() + DUR * 1000, ans: {}, flags: {}}; enter();
+};
+let saved = null; try { saved = JSON.parse(get(KEY)) } catch (e) {}
+if (saved && saved.end) { $('resume').hidden = false; $('fields').hidden = true }
+$('resumeBtn').onclick = () => { S = saved; enter() };
+$('overBtn').onclick = () => { set(KEY, null); $('resume').hidden = true; $('fields').hidden = false };
+
+/* marking */
+// typed answers ignore capitals, extra spaces, hyphens and a final full stop
+const norm = s => s.toLowerCase().replace(/[-–—]/g, ' ').replace(/[.,;:!?]+$/, '').replace(/\s+/g, ' ').trim();
+const right = n => [Q[n].answer, ...(Q[n].accept || [])].some(a => norm(a) === norm(S.ans[n] || ''));
+function markQ(n) {
+  const ok = right(n), s = $('s' + n), e = $('e' + n);
+  s.disabled = true; s.classList.add(ok ? 'ok' : 'bad'); s.placeholder = '';
+  e.className = 'exp' + (ok ? '' : ' bad'); e.hidden = false;
+  e.innerHTML = `<div class="why"><b>${ok ? 'Correct.' : 'Correct answer: ' + Q[n].answer + '.'}</b> <i>${esc(Q[n].why)}</i></div>` +
+    (found(Q[n]).length ? `<button type="button" class="loc" data-n="${n}" aria-label="Locate question ${n} in the passage" aria-pressed="false"><img src="../assets/doubt.png" alt=""><span>Locate</span></button>` : '');
+  const m = $('m' + n); m.src = `../assets/${ok ? 'green' : 'red'}.png`; m.alt = ok ? 'Correct' : 'Wrong'; m.hidden = false;
+  $('n' + n).className = ok ? 'ok' : 'bad';
+}
+function showResult(note) {
+  const score = NUMS.filter(n => results[n]).length, part = score / TOTAL, r = $('result'); r.hidden = false;
+  // bird by score; for 13 questions this is 13, 10-12, 6-9, 0-5
+  const [bird, line] = score === TOTAL ? ['lotus', ''] : part >= 10 / 13 ? ['approved', ''] :
+    part >= 6 / 13 ? ['queencard', 'Not bad. Check your mistakes.'] : ['melted', 'Rough one. Use Locate and try again.'];
+  r.innerHTML = `<img src="../assets/${bird}.png" alt="">Your score<b>${score}/${TOTAL}</b>${line ? `<div class="say">${line}</div>` : ''}<div>${note}</div>` +
+    '<button class="outline" onclick="location.reload()">Return to start</button>';
+  $('questions').scrollTo({top: 0, behavior: 'smooth'}); view('questions');
+}
+function finish(timedOut) {
+  if (done) return;
+  done = true; clearInterval(timer); close(); hideTip(); vocab(false); $('exam').classList.add('done'); $('submitBtn').disabled = $('reviewBtn').disabled = true;
+  NUMS.forEach(n => { results[n] = right(n); markQ(n) }); paint(); set(KEY, null);
+  const score = NUMS.filter(n => results[n]).length;
+  const data = new URLSearchParams({assignmentName: NAME, assignment: NAME, name: S.name, studentClass: S.code, score, total: TOTAL});
+  const lead = timedOut ? 'Time is up. ' : '';
+  showResult(lead + 'Sending your score...');
+  fetch(`${TEST.sheetUrl}?${data}`, {mode: 'no-cors', cache: 'no-store'})
+    .then(() => showResult(lead + 'Your score was sent to your mentor.'))
+    .catch(() => showResult(lead + 'Could not send your score. Please tell your mentor.'));
+}
+})();
+</script>
+</body>
+</html>
