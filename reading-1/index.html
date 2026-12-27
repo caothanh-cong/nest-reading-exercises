@@ -283,6 +283,7 @@ mark.noted{border-bottom:2px solid var(--primary)}
 const TEST = {
  "id": "nest_reading_ex1_ielts",
  "number": 1,
+ "part": 1,
  "minutes": 20,
  "sheetUrl": "https://script.google.com/macros/s/AKfycbxL7UqB79-fNZmL1Dskt5wOVgaur4qcYuyQvWosRVCWEFBg-clReIKD6BzGzf4cJkbz/exec",
  "title": "Developmental Tasks of Normal Adolescence",
@@ -456,7 +457,7 @@ const get = k => { try { return localStorage.getItem(k) } catch (e) { return nul
 const set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY = TEST.id, DUR = TEST.minutes * 60;
-const NAME = `NEST: Reading Exercise ${TEST.number}. ${TEST.title}`;
+const NAME = `NEST Reading: ${TEST.short || TEST.title} [Part ${TEST.part}]`;  // start screen and sheet; the sheet reads the part from here
 document.title = $('heading').textContent = NAME;
 const Q = {}; TEST.groups.forEach(g => g.questions.forEach(q => Q[q.n] = {...q, options: g.options, tf: g.tf}));
 const NUMS = Object.keys(Q).map(Number), TOTAL = NUMS.length;
