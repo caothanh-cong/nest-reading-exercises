@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEST | Grammar</title>
+<link rel="icon" href="../assets/nest%20icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3ebdf;--card:#fffaf2;--panel:#fbf4e8;--field:#f6eee2;--line:#d9c8b4;--text:#3a2e27;--muted:#7a685b;
+--primary:#b95a40;--primary2:#a14c35;--deep:#7d3a26;--onp:#fff;--ok:#3f8a1f;--bad:#c0392b;--amber:#b7791f;--hl:#ffdf7a;--shadow:0 10px 30px #6b4a3424;--find:#6f9e12;--findbg:#d2f283;--fs:16px}
+:root[data-theme="dark"]{--bg:#26201c;--card:#1d1815;--panel:#221c18;--field:#2f2822;--line:#4a3d34;--text:#fcece8;--muted:#b3a59c;
+--primary:#df9a88;--primary2:#e9ad9c;--deep:#a96a58;--onp:#231a15;--ok:#7fc241;--bad:#e0554a;--amber:#f2c477;--hl:#6f5d22;--shadow:0 10px 30px #0006;--find:#9acb2e;--findbg:#43600f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:var(--fs)/1.65 Nunito,system-ui,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+h1,h2,h3{font-family:Montserrat,Nunito,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* start screen */
+#start{height:100%;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:24px;background:radial-gradient(circle at 50% 0,var(--field),var(--bg) 70%)}
+.card{margin:auto;width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--primary);border-radius:20px;box-shadow:var(--shadow);padding:32px 34px;text-align:center}
+.card img{width:156px;height:156px;object-fit:contain;margin:-20px 0 -26px}
+.card h1{font-size:22px;margin:14px 0 2px}
+.card p{margin:0 0 18px;color:var(--muted)}
+.card label{display:block;text-align:left;font-weight:800;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:0 0 5px}
+.card input{width:100%;padding:11px 14px;margin-bottom:16px;border:2px solid var(--line);border-radius:12px;background:var(--field)}
+.card input:focus{border-color:var(--primary);outline:none}
+.card .primary{width:100%}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+
+/* buttons */
+.primary,.outline{border-radius:14px;font-weight:800;padding:8px 20px}
+.primary{border:0;background:var(--primary);color:var(--onp);box-shadow:0 4px 0 var(--deep)}
+.primary:hover{background:var(--primary2)}
+.outline{border:2px solid var(--line);background:transparent;box-shadow:0 4px 0 var(--line)}
+.primary:active,.outline:active{transform:translateY(4px);box-shadow:none}
+button:disabled{opacity:.5;cursor:default}
+.icon{border:0;background:none;width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
+.icon:hover{background:var(--field)}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* layout: rounded cards with soft shadows */
+#exam{height:100%;height:100dvh;display:flex;flex-direction:column;gap:12px;padding:12px}
+header,.pane,#nav{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:10px 20px;position:relative;z-index:25}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{width:64px;height:64px;object-fit:contain;margin:-8px 0}
+.brand span{font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.actions .icon{width:36px}.actions .primary,.actions .outline{padding:8px 14px}
+#clock{width:260px;text-align:center;padding:5px 16px 9px;background:var(--panel);border:2px solid var(--line);border-radius:14px}
+#clock .t{display:flex;justify-content:center;align-items:center;gap:8px;line-height:1.3}
+#clock b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+#clock .bar{height:7px;border-radius:99px;background:var(--line);margin-top:4px;overflow:hidden}
+#clock .bar i{display:block;height:100%;width:100%;background:var(--primary);border-radius:99px;transition:width 1s linear}
+#clock.warn{border-color:var(--amber)}#clock.warn b,#clock.warn svg{color:var(--amber)}#clock.warn .bar i{background:var(--amber)}
+#clock.low{border-color:var(--bad)}#clock.low b,#clock.low svg{color:var(--bad)}#clock.low .bar i{background:var(--bad)}
+
+/* settings menu */
+.menuwrap{position:relative}
+#settings{position:absolute;right:0;top:48px;width:240px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px #0004;padding:16px;z-index:30}
+#settings h3{margin:0 0 8px;font-size:13px}
+.sizes{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.sizes button{text-align:left;border:2px solid var(--line);background:var(--field);border-radius:10px;padding:5px 12px}
+.sizes button.on{border-color:var(--primary);font-weight:800}
+.switch{display:flex;justify-content:space-between;align-items:center;font-weight:800;cursor:pointer}
+.switch input{appearance:none;width:46px;height:26px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:.2s}
+.switch input::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.switch input:checked{background:var(--primary)}.switch input:checked::after{left:23px}
+
+main{min-height:0;display:flex}
+.pane{overflow-y:auto;min-width:0}
+/* quiz: one question at a time */
+#exam{gap:12px}
+#prog{width:300px;text-align:center;padding:5px 16px 9px;background:var(--panel);border:2px solid var(--line);border-radius:14px}
+#prog b{font-size:18px;font-weight:800}
+#prog .bar{height:9px;border-radius:99px;background:var(--line);margin-top:4px;overflow:hidden}
+#prog .bar i{display:block;height:100%;width:0;background:var(--primary);border-radius:99px;transition:width .35s}
+#stage{flex:1;padding:34px 24px}
+.inner{width:100%;max-width:680px;margin:0 auto}
+.sec{font-weight:800;font-size:.8em;letter-spacing:1px;text-transform:uppercase;color:var(--primary)}
+#stage h2{margin:2px 0 18px;font-size:1.45em;line-height:1.3}
+.say{display:block;margin:0 0 20px;padding:14px 20px;background:var(--field);border:1px solid var(--line);border-left:5px solid var(--primary);border-radius:14px;font-size:1.2em;font-weight:700}
+.tile{border:2px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 4px 0 var(--line);font-weight:700;text-align:left}
+.tile:not(:disabled):active{transform:translateY(4px);box-shadow:none}
+.tile:disabled{opacity:1}
+.tile.on{border-color:var(--primary);box-shadow:0 4px 0 var(--deep);background:var(--field)}
+.tile.ok{border-color:var(--ok);box-shadow:0 4px 0 var(--ok)}.tile.bad{border-color:var(--bad);box-shadow:0 4px 0 var(--bad)}
+@media(hover:hover){.tile:not(:disabled):hover{border-color:var(--primary)}}
+.choices{display:grid;gap:12px}
+.choices .tile{display:flex;align-items:center;gap:14px;padding:12px 18px;font-size:1.08em}
+.choices .tile b{flex:none;width:30px;height:30px;line-height:26px;text-align:center;border:2px solid var(--line);border-radius:9px;color:var(--primary);font-size:.85em}
+.words{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.words .tile{padding:7px 16px;font-size:1.08em}
+#line{justify-content:flex-start;align-content:flex-start;min-height:124px;padding:9px 4px;margin-bottom:26px;border-top:2px solid var(--line);border-bottom:2px solid var(--line);background:linear-gradient(var(--line),var(--line)) 0 50%/100% 2px no-repeat}
+#bank .tile.used{visibility:hidden}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
+.pairs>div{display:grid;gap:12px;align-content:start;grid-auto-rows:1fr}
+.pairs .tile{position:relative;padding:10px 40px 10px 16px;min-height:52px}
+.pairs .tile i{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:24px;height:24px;line-height:24px;border-radius:50%;background:var(--primary);color:var(--onp);text-align:center;font-style:normal;font-size:13px;font-weight:800}
+.pairs .ok i{background:var(--ok);color:#fff}.pairs .bad i{background:var(--bad);color:#fff}
+/* bottom bar: Check, then the result */
+#foot{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:14px 24px;border-top:5px solid var(--line)}
+#foot .inner{display:flex;align-items:center;gap:16px;min-height:52px}
+#foot.ok{border-top-color:var(--ok)}#foot.bad{border-top-color:var(--bad)}
+#bird{width:58px;height:58px;object-fit:contain;flex:none}
+#fb{flex:1;min-width:0;line-height:1.45}
+#fb b{display:block;font-size:1.12em}
+#foot.ok #fb>b{color:var(--ok)}#foot.bad #fb>b{color:var(--bad)}
+#fb .right{font-weight:800}
+#fb p{margin:2px 0 0}
+#check{flex:none;min-width:130px;padding:11px 22px}
+/* end screen */
+#result{border:2px solid var(--primary);background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:20px;text-align:center;margin-bottom:26px}
+#result>b{display:block;font-size:2.6em;font-weight:800;color:var(--primary);line-height:1.2}
+#result button{margin:12px 5px 4px}
+#result img{display:block;width:170px;height:140px;object-fit:contain;margin:0 auto 6px}
+#result .line{font-weight:800;font-size:1.15em;margin-bottom:4px}
+.miss{margin:0 0 12px;padding:12px 18px;background:var(--field);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:14px}
+.miss p{margin:0}.miss .no{font-weight:800;color:var(--primary);margin-right:8px}
+.miss .was{color:var(--muted)}.miss .right{font-weight:800;color:var(--ok)}
+@media(max-width:860px){
+ #exam{gap:8px;padding:8px}
+ header{grid-template-columns:auto 1fr auto;padding:8px;gap:6px}
+ .brand span,#full{display:none}.brand img{width:44px;height:44px;margin:0}
+ #prog{width:auto;padding:3px 12px 7px}#prog b{font-size:15px}
+ #stage{padding:20px 16px}#stage h2{font-size:1.25em;margin-bottom:14px}
+ .say{padding:10px 14px;font-size:1.1em}
+ .pairs{gap:10px}.pairs>div{gap:10px}.pairs .tile{padding:8px 32px 8px 10px;font-size:.95em;line-height:1.35}.pairs .tile i{right:6px}
+ #foot{padding:12px 14px}#foot .inner{flex-wrap:wrap;gap:10px}#fb{flex-basis:200px}#check{flex:1 1 100%}
+ #bird{width:46px;height:46px}#fb:empty{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="start">
+ <form class="card" id="form">
+  <img src="../assets/nest%20icon.png" alt="NEST logo">
+  <h1 id="heading"></h1>
+  <p id="facts"></p>
+  <div id="resume" hidden><p>You have an unfinished attempt.</p><button type="button" class="primary" id="resumeBtn">Resume</button> <button type="button" class="outline" id="overBtn" style="width:100%;margin-top:14px">Start over</button></div>
+  <div id="fields">
+   <label for="name">Student name</label><input id="name" autocomplete="off">
+   <label for="cls">Class code</label><input id="cls" autocomplete="off" placeholder="e.g. N09B">
+   <div class="err" id="err"></div>
+   <button class="primary">Start quiz</button>
+  </div>
+ </form>
+</div>
+
+<div id="exam" hidden>
+ <header>
+  <div class="brand"><img src="../assets/nest%20icon.png" alt="NEST"><span id="who"></span></div>
+  <div id="prog"><b id="count"></b><div class="bar"><i id="fill"></i></div></div>
+  <div class="actions">
+   <button class="icon" id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5"/></svg></button>
+   <div class="menuwrap">
+    <button class="icon" id="menuBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <div id="settings" hidden>
+     <h3>Text size</h3>
+     <div class="sizes"><button data-fs="16">Standard</button><button data-fs="19">Large</button><button data-fs="22">Extra large</button></div>
+     <label class="switch">Dark mode <input type="checkbox" id="dark" role="switch"></label>
+    </div>
+   </div>
+  </div>
+ </header>
+ <main id="stage" class="pane"></main>
+ <footer id="foot"><div class="inner"><img id="bird" alt="" hidden><div id="fb" role="status"></div><button type="button" class="primary" id="check" disabled>Check</button></div></footer>
+</div>
+
+<script>
+/* ================= EDIT THIS BLOCK FOR EACH QUIZ ================= */
+const TEST = {
+  id: 'nest_grammar_ex1',               // unique per quiz, so saved attempts never collide
+  title: 'Cooking and Independence',    // shown as "NEST Grammar: title"; the sheet reads the skill from that name
+  sendToSheet: true,
+  sheetUrl: 'https://script.google.com/macros/s/AKfycbxL7UqB79-fNZmL1Dskt5wOVgaur4qcYuyQvWosRVCWEFBg-clReIKD6BzGzf4cJkbz/exec',
+
+  /* three kinds of question; options, words and pairs are shuffled on the page
+     choose: options, the FIRST one is the correct answer
+     order:  answer = the sentence; also = other correct orders; extra = words that do not belong
+     match:  pairs [left, right]; the point needs every pair right
+     say = the sentence or word to look at (vi: true marks it as Vietnamese) */
+  sections: [
+    {
+      name: 'Grammar and vocab',
+      questions: [
+        {type: 'choose', ask: 'Choose the correct sentence.', options: ['There are four people in my family.', 'My family have four peoples.', 'There is four people in my family.'], why: '“People” is already plural, so never “peoples”. Use “there are” with more than one.'},
+        {type: 'choose', ask: 'Choose the correct sentence.', options: ['Cooking is a useful skill.', 'Cooking is an useful skill.', 'Cooking is useful skill.'], why: '“Useful” starts with a “y” sound, so use “a”: a useful skill, a uniform.'},
+        {type: 'choose', ask: 'What does this word mean?', say: 'independent', options: ['tự lập', 'tự tin', 'tự hào'], why: 'An independent person can do things without help. “Confident” is tự tin, and “proud” is tự hào.'},
+        {type: 'order', ask: 'Put the words in order.', answer: 'people here are not friendly', also: ['here people are not friendly'], why: '“Not” goes after “are”: are not friendly.'},
+        {type: 'choose', ask: 'Choose the correct sentence.', options: ['I like studying maths.', 'I like study maths.', 'I like to studying maths.'], why: 'After “like”, use V-ing or to + verb: like studying, like to study.'},
+        {type: 'choose', ask: 'Choose the correct sentence.', options: ['I study maths on a regular basis.', 'I study maths on a regular daily.', 'I study maths in a regular basis.'], why: 'The phrase is “on a regular basis”. It means regularly.'},
+        {type: 'choose', ask: 'Choose the correct sentence.', options: ['Although cooking is useful, many students can’t cook.', 'Although cooking is useful, but many students can’t cook.', 'Cooking is useful although, many students can’t cook.'], why: 'Use “although” or “but”, never both in one sentence.'},
+        {type: 'match', ask: 'Match the words with their meanings.', pairs: [['independent', 'tự lập'], ['skill', 'kỹ năng'], ['part-time job', 'việc làm thêm'], ['save money', 'để dành tiền'], ['healthy', 'lành mạnh']], why: 'All five words are useful for the topics of cooking and part-time jobs.'},
+        {type: 'choose', ask: 'Choose the correct sentence.', options: ['We need to spend more time studying.', 'We need to spend more time to study.', 'We need to spend more time study.'], why: 'spend time + V-ing: spend time studying, spend time cooking.'},
+        {type: 'choose', ask: 'Choose the correct sentence.', options: ['Cooking helps young people stay healthy.', 'Cooking helps young more stay healthy.', 'Cooking helps young stay healthy.'], why: '“Young” is an adjective, so it needs a noun: young people.'},
+        {type: 'choose', ask: 'Choose the correct sentence.', options: ['Everyone needs to eat every day.', 'Everyone need to eat every day.', 'Everyone needs to eat everyday.'], why: '“Everyone” takes a verb with -s. “Every day” is two words when it means each day.'},
+        {type: 'choose', ask: 'Choose the correct sentence.', options: ['Students learn skills which help them in the future.', 'Students learn skills which helps them in the future.', 'Students learn skills which they help them in the future.'], why: '“Which” stands for “skills”. Skills is plural, so the verb is “help”, and you don’t need “they”.'},
+        {type: 'choose', ask: 'Choose the correct sentence.', options: ['This meal was cooked by my mother.', 'This meal was cook by my mother.', 'This meal cooked by my mother.'], why: 'Passive = be + past participle: was cooked.'},
+        {type: 'order', ask: 'Put the words in order.', answer: 'the subject I find difficult is English', also: ['English is the subject I find difficult'], why: '“I find difficult” goes right after “the subject” and tells us which subject.'},
+        {type: 'choose', ask: 'Choose the correct sentence.', options: ['If students earn money, they will spend it carefully.', 'If students will earn money, they will spend it carefully.', 'If students earn money, they will spending it carefully.'], why: 'If + present simple, will + verb. No “will” after “if” here.'},
+        {type: 'choose', ask: 'Choose the correct sentence.', options: ['Sport helps students relax.', 'Sport helps students relaxing.', 'Sport help students relax.'], why: 'help + someone + verb: helps students relax. “Sport” is singular, so “helps”.'},
+        {type: 'choose', ask: 'Which words start an example?', options: ['For instance, …', 'As a result, …', 'This is because …'], why: '“For instance” means “for example”. “As a result” starts the link, and “This is because” starts the explanation.'},
+        {type: 'match', ask: 'Match the words with their job in a TEEL paragraph.', pairs: [['The first reason is that …', 'Topic'], ['This is because …', 'Explain'], ['For example, …', 'Example'], ['Therefore, …', 'Link']], why: 'TEEL = Topic, Explain, Example, Link.'},
+        {type: 'choose', ask: 'What does this phrase mean?', say: 'earn money', options: ['get money by working', 'keep money for later', 'use money to buy things'], why: 'Earn = get by working. Save = keep for later. Spend = use to buy things.'},
+        {type: 'choose', ask: 'Choose the correct sentence.', options: ['When everyone wears a uniform, students look equal.', 'When everyone wear a uniform, students look equal.', 'When everyone wears a uniform, students looks equal.'], why: '“Everyone” takes “wears”. “Students” is plural, so “look” has no -s.'}
+      ]
+    },
+    {
+      name: 'Translation',
+      questions: [
+        {type: 'choose', ask: 'Choose the correct translation.', say: 'một cách tự lập', vi: true, options: ['independently', 'independent', 'independence'], why: '“Independently” is an adverb: live independently. “Independent” is the adjective: an independent person.'},
+        {type: 'order', ask: 'Translate this sentence.', say: 'Tôi học tiếng Anh đều đặn.', vi: true, answer: 'I study English on a regular basis', also: ['on a regular basis I study English'], extra: ['daily'], why: 'đều đặn = on a regular basis.'},
+        {type: 'choose', ask: 'Choose the correct translation.', say: 'Kiếm tiền không dễ dàng.', vi: true, options: ['Earning money is not easy.', 'Earn money is not easy.', 'Earning money not is easy.'], why: 'When an action is the subject, use V-ing: Earning money is… “Not” goes after “is”.'},
+        {type: 'match', ask: 'Match the phrases with their translations.', pairs: [['quản lý thời gian', 'manage time'], ['kỹ năng giao tiếp', 'communication skills'], ['kinh nghiệm sống', 'life experience'], ['chi tiêu cẩn thận', 'spend carefully'], ['tự tin', 'confident']], why: 'You can use all five in an essay about part-time jobs.'},
+        {type: 'order', ask: 'Translate this sentence.', say: 'Học sinh nên học nấu ăn ở trường.', vi: true, answer: 'students should learn to cook at school', also: ['at school students should learn to cook'], extra: ['learns'], why: 'should + verb with no -s: should learn. Then learn + to + verb: learn to cook.'},
+        {type: 'choose', ask: 'Choose the correct translation.', say: 'Nấu ăn là một kỹ năng cơ bản.', vi: true, options: ['Cooking is a basic skill.', 'Cook is a basic skill.', 'Cooking is a skill basic.'], why: 'Use V-ing as the subject. The adjective goes before the noun: a basic skill.'},
+        {type: 'choose', ask: 'Choose the correct translation.', say: 'Mặc dù công việc khó, tôi vẫn thích nó.', vi: true, options: ['Although the job is difficult, I still like it.', 'Although the job is difficult, but I still like it.', 'Because the job is difficult, I still like it.'], why: 'Mặc dù = although. Don’t add “but”.'},
+        {type: 'order', ask: 'Translate this sentence.', say: 'Việc làm thêm giúp học sinh sống tự lập.', vi: true, answer: 'part-time jobs help students live independently', extra: ['independent'], why: 'Use an adverb after a verb: live independently.'},
+        {type: 'choose', ask: 'Choose the correct translation.', say: 'Học sinh có thể để dành tiền để mua sách.', vi: true, options: ['Students can save money to buy books.', 'Students can save money for buy books.', 'Students can spend money to buy books.'], why: 'để dành = save. Use to + verb for a purpose: to buy books.'},
+        {type: 'order', ask: 'Translate this sentence.', say: 'Nếu có thời gian, tôi sẽ nấu ăn cho gia đình.', vi: true, answer: 'if I have time I will cook for my family', also: ['I will cook for my family if I have time'], extra: ['cooking'], why: 'If + present simple, will + verb: will cook.'}
+      ]
+    }
+  ]
+};
+/* ================================================================= */
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)];
+const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
+const set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
+const KEY = TEST.id, NAME = `NEST Grammar: ${TEST.title}`;  // start screen and sheet
+const QS = TEST.sections.flatMap(s => s.questions.map(q => ({...q, sec: s.name}))), TOTAL = QS.length;
+document.title = $('heading').textContent = NAME;
+$('facts').textContent = `${TOTAL} questions · no time limit`;
+
+/* S = the attempt: name, code, at (questions finished), wrong {question: what the student answered} */
+let S = null, list = [], pos = 0, practice = false, shown = null, checked = false;
+const save = () => { if (S && !practice) set(KEY, JSON.stringify(S)) };
+
+/* sentence shown to the student: capital letter and full stop */
+const sentence = s => s[0].toUpperCase() + s.slice(1) + '.';
+
+/* each kind draws itself, says when it is ready, and returns {ok, was, right} */
+const KINDS = {
+  choose(q, box) {
+    let pick = null; const opts = mix(q.options);
+    box.innerHTML = `<div class="choices" role="group">${opts.map((o, i) => `<button type="button" class="tile" aria-pressed="false"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>`;
+    const btns = [...box.querySelectorAll('.tile')];
+    btns.forEach((b, i) => b.onclick = () => { pick = i; btns.forEach((x, k) => { x.classList.toggle('on', k === i); x.setAttribute('aria-pressed', k === i) }); ready(true) });
+    return {
+      key: k => btns['abcd'.indexOf(k) >= 0 ? 'abcd'.indexOf(k) : +k - 1]?.click(),
+      check() {
+        const right = q.options[0], ok = opts[pick] === right;
+        btns.forEach((b, i) => { b.disabled = true; b.classList.remove('on'); if (opts[i] === right) b.classList.add('ok'); else if (i === pick) b.classList.add('bad') });
+        return {ok, was: opts[pick], right};
+      }
+    };
+  },
+  order(q, box) {
+    const words = mix([...q.answer.split(' '), ...(q.extra || [])]), line = [];
+    box.innerHTML = '<div class="words" id="line" aria-label="Your sentence"></div><div class="words" id="bank" aria-label="Words"></div>';
+    const draw = () => {
+      $('line').innerHTML = ''; line.forEach((w, i) => $('line').appendChild(tile(words[w], () => { line.splice(i, 1); draw() })));
+      [...$('bank').children].forEach((b, i) => b.classList.toggle('used', line.includes(i)));
+      ready(line.length > 0);
+    };
+    const tile = (text, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.textContent = text; b.onclick = fn; return b };
+    words.forEach((w, i) => $('bank').appendChild(tile(w, () => { if (!line.includes(i)) { line.push(i); draw() } })));
+    return {
+      check() {
+        const was = line.map(i => words[i]).join(' '), ok = [q.answer, ...(q.also || [])].includes(was);
+        all('#line .tile').forEach(b => b.classList.add(ok ? 'ok' : 'bad')); box.querySelectorAll('.tile').forEach(b => b.disabled = true);
+        return {ok, was: sentence(was), right: sentence(q.answer)};
+      }
+    };
+  },
+  match(q, box) {
+    const L = mix(q.pairs.map(p => p[0])), R = mix(q.pairs.map(p => p[1])), links = new Map(); let held = null;  // held: the tile waiting for its partner
+    const col = (a, s) => `<div>${a.map((t, i) => `<button type="button" class="tile" data-s="${s}" data-i="${i}"><span>${esc(t)}</span></button>`).join('')}</div>`;
+    box.innerHTML = `<div class="pairs">${col(L, 'l')}${col(R, 'r')}</div>`;
+    const el = (s, i) => box.querySelector(`[data-s=${s}][data-i="${i}"]`);
+    const nums = {};
+    const draw = () => {
+      box.querySelectorAll('.tile').forEach(b => { b.classList.remove('on'); b.querySelector('i')?.remove() });
+      links.forEach((r, l) => [el('l', l), el('r', r)].forEach(b => { b.classList.add('on'); b.insertAdjacentHTML('beforeend', `<i>${nums[l]}</i>`) }));
+      if (held) el(held.s, held.i).classList.add('on');
+      ready(links.size === L.length);
+    };
+    const free = (s, i) => { for (const [l, r] of links) if ((s === 'l' ? l : r) === i) { links.delete(l); delete nums[l]; return true } };
+    box.querySelector('.pairs').onclick = e => {
+      const b = e.target.closest('.tile'); if (!b || checked) return;
+      const s = b.dataset.s, i = +b.dataset.i;
+      if (free(s, i)) held = null;  // tap a linked tile to undo it
+      else if (held && held.s !== s) {
+        const l = s === 'l' ? i : held.i, r = s === 'r' ? i : held.i;
+        links.set(l, r); nums[l] = [1, 2, 3, 4, 5, 6].find(n => !Object.entries(nums).some(([k, v]) => +k !== l && v === n)); held = null;
+      } else held = held && held.i === i ? null : {s, i};
+      draw();
+    };
+    return {
+      check() {
+        const want = Object.fromEntries(q.pairs), miss = [], was = [];
+        links.forEach((r, l) => { const ok = want[L[l]] === R[r]; [el('l', l), el('r', r)].forEach(b => { b.classList.remove('on'); b.classList.add(ok ? 'ok' : 'bad') }); if (!ok) { miss.push(`${L[l]} = ${want[L[l]]}`); was.push(`${L[l]} = ${R[r]}`) } });
+        box.querySelectorAll('.tile').forEach(b => b.disabled = true);
+        return {ok: !miss.length, was: was.join('; '), right: miss.join('; ')};
+      }
+    };
+  }
+};
+const ready = on => { $('check').disabled = !on };
+
+/* one question */
+function show() {
+  const n = list[pos], q = QS[n]; checked = false;
+  $('count').textContent = practice ? `Practice ${pos + 1} of ${list.length}` : `Question ${pos + 1} of ${TOTAL}`;
+  $('fill').style.width = pos / list.length * 100 + '%';
+  $('stage').innerHTML = `<div class="inner"><div class="sec">${esc(q.sec)}</div><h2>${esc(q.ask)}</h2>${q.say ? `<span class="say"${q.vi ? ' lang="vi"' : ''}>${esc(q.say)}</span>` : ''}<div id="box"></div></div>`;
+  $('foot').className = ''; $('foot').hidden = false; $('bird').hidden = true; $('fb').innerHTML = ''; $('check').textContent = 'Check'; ready(false);
+  shown = KINDS[q.type](q, $('box')); $('stage').scrollTop = 0;
+}
+function check() {
+  if ($('check').disabled) return;
+  if (checked) { pos++; return pos < list.length ? show() : practice ? end() : finish() }
+  const n = list[pos], q = QS[n], r = shown.check(); checked = true;
+  if (!practice) { if (!r.ok) S.wrong[n] = {was: r.was, right: r.right}; S.at = pos + 1; save() }
+  $('foot').className = r.ok ? 'ok' : 'bad'; $('bird').src = `../assets/${r.ok ? 'green' : 'red'}.png`; $('bird').hidden = false;
+  $('fb').innerHTML = `<b>${r.ok ? 'Correct!' : 'Not quite.'}</b>${r.ok ? '' : `<p>Correct answer: <span class="right">${esc(r.right)}</span></p>`}<p>${esc(q.why)}</p>`;
+  $('fill').style.width = (pos + 1) / list.length * 100 + '%';
+  $('check').textContent = 'Continue'; ready(true); $('check').focus({preventScroll: true});
+}
+$('check').onclick = check;
+document.addEventListener('keydown', e => {
+  if ($('exam').hidden || $('foot').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); check() }
+  else if (!checked && /^[1-4a-d]$/i.test(e.key)) shown?.key?.(e.key.toLowerCase());
+});
+
+/* results: the score is the first try; practice after that is never sent */
+function finish() {
+  set(KEY, null);
+  const score = TOTAL - Object.keys(S.wrong).length;
+  if (!TEST.sendToSheet) return end('');
+  const data = new URLSearchParams({assignmentName: NAME, assignment: NAME, name: S.name, studentClass: S.code, score, total: TOTAL});
+  end('Sending your score...');
+  fetch(`${TEST.sheetUrl}?${data}`, {mode: 'no-cors', cache: 'no-store'})
+    .then(() => note('Your score was sent to your mentor.'))
+    .catch(() => note('Could not send your score. Please tell your mentor.'));
+}
+let sent = '';
+function note(t) { sent = t; if ($('note')) $('note').textContent = t }
+function end(t) {
+  if (t !== undefined) sent = t;
+  const miss = Object.keys(S.wrong).map(Number).sort((a, b) => a - b), score = TOTAL - miss.length, part = score / TOTAL;
+  const [bird, line] = score === TOTAL ? ['lotus', 'Perfect!'] : part >= 10 / 13 ? ['approved', ''] : part >= 6 / 13 ? ['queencard', 'Not bad. Check your mistakes.'] : ['melted', 'Rough one. Practise your mistakes and try again.'];
+  $('count').textContent = practice ? 'Practice finished' : 'Finished'; $('fill').style.width = '100%'; $('foot').hidden = true; practice = false;
+  $('stage').innerHTML = `<div class="inner"><div id="result"><img src="../assets/${bird}.png" alt="">Your score<b>${score}/${TOTAL}</b>${line ? `<div class="line">${line}</div>` : ''}<div id="note" role="status">${esc(sent)}</div>` +
+    `${miss.length ? '<button class="primary" id="again">Practise my mistakes</button>' : ''}<button class="outline" id="home">Return to start</button></div>` +
+    (miss.length ? '<h2>Your mistakes</h2>' : '') + miss.map(n => `<div class="miss"><p><span class="no">${n + 1}</span>${esc(QS[n].say || QS[n].ask)}</p><p class="was">You: ${esc(S.wrong[n].was)}</p><p class="right">${esc(S.wrong[n].right)}</p><p>${esc(QS[n].why)}</p></div>`).join('') + '</div>';
+  $('stage').scrollTop = 0;
+  if ($('again')) $('again').onclick = () => { practice = true; list = mix(miss); pos = 0; show() };
+  $('home').onclick = () => location.reload();
+}
+
+/* start / resume */
+function enter() {
+  $('start').hidden = true; $('exam').hidden = false; $('who').textContent = `${S.name} · ${S.code}`;
+  list = QS.map((q, i) => i); pos = S.at; pos < TOTAL ? show() : finish();
+}
+$('form').onsubmit = e => {
+  e.preventDefault(); const name = $('name').value.trim(), code = $('cls').value.trim();
+  if (!name || !code) { $('err').textContent = 'Enter your name and class code.'; return }
+  S = {name, code, at: 0, wrong: {}}; save(); enter();
+};
+let old = null; try { old = JSON.parse(get(KEY)) } catch (e) {}
+if (old && old.wrong) { $('resume').hidden = false; $('fields').hidden = true }
+$('resumeBtn').onclick = () => { S = old; enter() };
+$('overBtn').onclick = () => { set(KEY, null); $('resume').hidden = true; $('fields').hidden = false };
+
+/* settings: text size, dark mode (shared with the other NEST exercises) */
+function textSize(px) { document.documentElement.style.setProperty('--fs', px + 'px'); all('.sizes button').forEach(b => b.classList.toggle('on', b.dataset.fs == px)); set('nest_ielts_fs', px) }
+function theme(t) { document.documentElement.dataset.theme = t; $('dark').checked = t === 'dark'; set('nest_ielts_theme', t) }
+all('.sizes button').forEach(b => b.onclick = () => textSize(b.dataset.fs));
+$('dark').onchange = e => theme(e.target.checked ? 'dark' : 'light');
+textSize(get('nest_ielts_fs') || 16); theme(get('nest_ielts_theme') || 'light');
+$('menuBtn').onclick = e => { e.stopPropagation(); $('settings').hidden = !$('settings').hidden };
+document.addEventListener('click', e => { if (!e.target.closest('#settings')) $('settings').hidden = true });
+$('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+
+/* pictures have wide empty margins: zoom each to its drawing */
+const ART = {
+  'doubt.png': [1500, 283, 144, 1380, 1339], 'green.png': [300, 82, 52, 206, 235], 'red.png': [300, 88, 69, 214, 213],
+  'yellow.png': [300, 62, 50, 215, 223], 'lotus.png': [2048, 308, 274, 1768, 1837], 'approved.png': [1500, 185, 196, 1280, 1345],
+  'queencard.png': [2048, 570, 285, 1536, 1656], 'melted.png': [2048, 254, 636, 1908, 1346]
+};
+function fitArt(img) {
+  const a = ART[(img.getAttribute('src') || '').split('/').pop()];
+  const css = getComputedStyle(img), W = parseFloat(css.width), H = parseFloat(css.height);
+  if (!a || img.naturalWidth !== a[0] || img.naturalHeight !== a[0] || !W || !H) { img.style.transform = img.style.clipPath = ''; return; }
+  const [S, x0, y0, x1, y1] = a, m = Math.min(W, H), k = Math.min(W / (x1 - x0), H / (y1 - y0)) * S / m;
+  img.style.transform = `scale(${k}) translate(${(.5 - (x0 + x1) / 2 / S) * m / W * 100}%, ${(.5 - (y0 + y1) / 2 / S) * m / H * 100}%)`;
+  const edge = (part, full) => `${((full - m) / 2 + part * m) / full * 100}%`;
+  img.style.clipPath = `inset(${edge(y0 / S, H)} ${edge(1 - x1 / S, W)} ${edge(1 - y1 / S, H)} ${edge(x0 / S, W)})`;
+}
+document.addEventListener('load', e => { if (e.target.tagName === 'IMG') fitArt(e.target); }, true);
+[...document.images].forEach(i => { if (i.complete && i.naturalWidth) fitArt(i); });
+})();
+</script>
+</body>
+</html>
